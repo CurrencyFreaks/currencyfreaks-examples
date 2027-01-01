@@ -1,0 +1,82 @@
+@page "/"
+@using RateDashboard.Services
+@implements IDisposable
+@inject DailyRatesFeed Daily
+@inject LiveRatesFeed Live
+@inject IConfiguration Config
+
+<PageTitle>Exchange Rate Dashboard</PageTitle>
+
+<main>
+    <h1>Exchange Rates</h1>
+
+    @if (Daily.Days.Count == 0)
+    {
+        <p>Loading rates...</p>
+    }
+    else
+    {
+        var days = Daily.Days;
+        var now = Live.Latest ?? days[^1];
+        var currencies = Config["Dashboard:Currencies"]!.Split(',')
+            .Where(c => now.Has(c) && days.All(day => day.Has(c))).ToArray();
+
+        <label class="base">Base currency
+            <select @bind="baseCode">
+                @foreach (var currency in currencies)
+                {
+                    <option value="@currency">@currency</option>
+                }
+            </select>
+        </label>
+
+        <table>
+            <thead>
+                <tr><th>Currency</th><th>1 @baseCode buys</th><th>7-day change</th><th>7-day trend</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var currency in currencies.Where(c => c != baseCode))
+                {
+                    var trend = days.Select(day => day.Rate(baseCode, currency)).ToArray();
+                    var change = trend[^1] / trend[0] - 1;
+                    var before = Live.Previous?.Rate(baseCode, currency);
+                    var rate = now.Rate(baseCode, currency);
+                    <tr @key="currency">
+                        <th scope="row">@currency</th>
+                        <td>
+                            @if (before is not null && before != rate)
+                            {
+                                <span class="@(rate > before ? "up" : "down")">@(rate > before ? "▲" : "▼")</span>
+                            }
+                            @rate.ToString("N4")
+                        </td>
+                        <td class="@(change >= 0 ? "up" : "down")">@change.ToString("+0.00%;-0.00%")</td>
+                        <td><Trend Values="trend" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <Converter Rates="now" Currencies="currencies" />
+
+        <small>Rates from @now.Date.Replace("+00", " UTC")</small>
+    }
+</main>
+
+@code {
+    private string baseCode = "USD";
+
+    protected override void OnInitialized()
+    {
+        Daily.Updated += Redraw;
+        Live.Updated += Redraw;
+    }
+
+    public void Dispose()
+    {
+        Daily.Updated -= Redraw;
+        Live.Updated -= Redraw;
+    }
+
+    private void Redraw() => InvokeAsync(StateHasChanged);
+}

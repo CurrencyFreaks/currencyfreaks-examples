@@ -1,0 +1,41 @@
+@using RateDashboard.Services
+
+<section class="converter">
+    <h2>Convert</h2>
+    <label>Amount
+        <input type="number" min="0" step="any" @bind="amount" @bind:event="oninput" />
+    </label>
+    <label>From
+        <select @bind="from">
+            @foreach (var currency in Currencies)
+            {
+                <option value="@currency">@currency</option>
+            }
+        </select>
+    </label>
+    <label>To
+        <select @bind="to">
+            @foreach (var currency in Currencies)
+            {
+                <option value="@currency">@currency</option>
+            }
+        </select>
+    </label>
+    <output>@Result</output>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public RatesResponse Rates { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public string[] Currencies { get; set; } = [];
+
+    private decimal? amount = 100;
+    private string from = "USD";
+    private string to = "EUR";
+
+    private string Result => amount is >= 0 and <= 1_000_000_000_000m
+        ? $"{(amount.Value * Rates.Rate(from, to)).ToString(to == "JPY" ? "N0" : "N2")} {to}"
+        : "Enter an amount from 0 to 1 trillion";
+}

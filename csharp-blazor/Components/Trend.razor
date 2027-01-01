@@ -1,0 +1,21 @@
+<svg class="trend @(Up ? "up" : "down")" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true">
+    <polyline points="@Points" />
+</svg>
+
+@code {
+    [Parameter, EditorRequired]
+    public decimal[] Values { get; set; } = [];
+
+    private bool Up => Values[^1] >= Values[0];
+
+    private string Points
+    {
+        get
+        {
+            var (min, max) = (Values.Min(), Values.Max());
+            var range = max == min ? 1 : max - min;
+            return string.Join(" ", Values.Select((value, i) =>
+                FormattableString.Invariant($"{100m * i / (Values.Length - 1):F1},{26 - 24 * (value - min) / range:F1}")));
+        }
+    }
+}

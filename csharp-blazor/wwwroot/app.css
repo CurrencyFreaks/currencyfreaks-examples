@@ -1,0 +1,27 @@
+body { margin: 0; background: #0b1f1e; color: #e6f4f2; font-family: system-ui, sans-serif; }
+main { position: relative; width: min(860px, 92vw); margin: 40px auto; }
+h1 { margin: 0 0 32px; font-size: 30px; outline: none; }
+.base { position: absolute; top: -20px; right: 0; }
+label { display: grid; gap: 6px; font-size: 14px; color: #9cc4c0; }
+input, select { padding: 10px; border: 1px solid #2c5552; border-radius: 8px; background: #123230; color: #fff; font: inherit; font-size: 16px; }
+table { width: 100%; border-collapse: collapse; border-radius: 12px; overflow: hidden; background: #123230; font-variant-numeric: tabular-nums; }
+th, td { padding: 12px 18px; border-bottom: 1px solid #1d4442; text-align: right; }
+th:first-child { text-align: left; }
+thead { color: #9cc4c0; font-size: 14px; }
+.up { color: #4ade80; }
+.down { color: #fb7185; }
+td span { margin-right: 6px; }
+.trend { width: 120px; height: 28px; }
+.trend polyline { fill: none; stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.converter { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin: 24px 0 12px; padding: 20px; border-radius: 12px; background: #123230; }
+.converter h2 { flex-basis: 100%; margin: 0; font-size: 18px; }
+.converter output { margin-left: auto; font-size: 26px; font-weight: 700; }
+small { color: #9cc4c0; }
+
+@media (max-width: 600px) {
+  h1 { margin-bottom: 16px; }
+  .base { position: static; margin-bottom: 16px; }
+  th, td { padding: 10px 8px; font-size: 14px; }
+  .trend { width: 64px; }
+  .converter output { margin-left: 0; }
+}
