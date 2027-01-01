@@ -5,9 +5,13 @@ node_modules/
 target/
 bin/
 obj/
-rates/
+csharp-blazor/rates/
 *.jar
 *.class
 .idea/
 .vscode/
 .DS_Store
+dist/
+build/
+.svelte-kit/
+package-lock.json

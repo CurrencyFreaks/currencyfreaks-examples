@@ -35,6 +35,70 @@ jobs:
           php php/open_rates.php
           php -l php/live_rates.php
 
+  web:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [react, vue, svelte, sveltekit]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm install && npm run build
+        working-directory: ${{ matrix.example }}
+
+  frameworks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+      - name: TypeScript
+        working-directory: typescript
+        run: npm install && npm run check && npm run open-rates
+      - name: Express
+        working-directory: nodejs-express
+        run: |
+          npm install
+          npm start &
+          curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://localhost:3000/api/rates
+      - name: Go
+        working-directory: go
+        run: go vet ./... && go run ./open-rates
+      - name: Django
+        working-directory: django
+        run: |
+          pip install -r requirements.txt
+          python manage.py check
+          python manage.py runserver --noreload 8000 &
+          curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://localhost:8000/rates/
+      - name: Flask
+        working-directory: flask
+        run: |
+          pip install -r requirements.txt
+          flask run --port 5000 &
+          curl --fail --retry 10 --retry-connrefused --retry-delay 1 "http://localhost:5000/?base=EUR"
+      - name: Plotly
+        working-directory: python-plotly
+        run: pip install -r requirements.txt && python chart.py
+      - name: Ruby syntax
+        run: find ruby-on-rails -name "*.rb" -print0 | xargs -0 -n1 ruby -c
+      - name: PHP syntax
+        run: find laravel wordpress -name "*.php" -print0 | xargs -0 -n1 php -l
+
   java:
     runs-on: ubuntu-latest
     steps:

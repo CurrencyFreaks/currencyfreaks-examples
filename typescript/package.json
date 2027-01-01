@@ -1,0 +1,15 @@
+{
+  "name": "currencyfreaks-typescript-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "open-rates": "tsx open-rates.ts",
+    "live-rates": "tsx live-rates.ts",
+    "check": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}

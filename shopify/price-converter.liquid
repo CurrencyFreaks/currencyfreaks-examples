@@ -1,0 +1,34 @@
+{% comment %}
+  Shows the product price in another currency, with daily rates from the Open Rates API.
+  No signup, no API key. It does not change the currency your checkout charges.
+{% endcomment %}
+<label>Show price in
+  <select id="cf-currency">
+    <option>EUR</option>
+    <option>GBP</option>
+    <option>CAD</option>
+    <option>AUD</option>
+  </select>
+</label>
+<strong id="cf-price"
+  data-price="{{ product.price | divided_by: 100.0 }}"
+  data-currency="{{ cart.currency.iso_code }}"></strong>
+
+<script type="module">
+  const price = document.getElementById("cf-price");
+  const select = document.getElementById("cf-currency");
+
+  const res = await fetch(
+    "https://open-rates.currencyfreaks.com/rates?base=" + price.dataset.currency
+  );
+  const { rates } = await res.json();
+
+  const show = () => {
+    price.textContent = new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency: select.value,
+    }).format(price.dataset.price * (rates[select.value] ?? 1)); // 1 = store currency
+  };
+  select.addEventListener("change", show);
+  show();
+</script>

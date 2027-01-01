@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Exchange rates</title>
+  </head>
+  <body>
+    <h1>Exchange rates</h1>
+    {% if error %}
+      <p role="alert">{{ error }}</p>
+    {% else %}
+      <form>
+        <label>Base currency
+          <select name="base" onchange="this.form.submit()">
+            {% for code in currencies %}<option{% if code == base %} selected{% endif %}>{{ code }}</option>{% endfor %}
+          </select>
+        </label>
+      </form>
+      <table>
+        <tr><th>Currency</th><th>1 {{ base }} buys</th></tr>
+        {% for code, rate in table.items() %}
+          <tr><td>{{ code }}</td><td>{{ "%.4f"|format(rate) }}</td></tr>
+        {% endfor %}
+      </table>
+      <small>Rates from {{ date }}</small>
+    {% endif %}
+  </body>
+</html>

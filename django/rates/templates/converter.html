@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Currency converter</title>
+  </head>
+  <body>
+    <h1>Currency converter</h1>
+    <form>
+      <input name="amount" type="number" min="0" step="any" value="{{ amount }}" aria-label="Amount">
+      <select name="from" aria-label="From">
+        {% for code in currencies %}<option{% if code == source %} selected{% endif %}>{{ code }}</option>{% endfor %}
+      </select>
+      to
+      <select name="to" aria-label="To">
+        {% for code in currencies %}<option{% if code == target %} selected{% endif %}>{{ code }}</option>{% endfor %}
+      </select>
+      <button>Convert</button>
+    </form>
+    {% if error %}
+      <p role="alert">{{ error }}</p>
+    {% else %}
+      <p><strong>{{ amount }} {{ source }} = {{ result|floatformat:2 }} {{ target }}</strong></p>
+      <small>Rates from {{ date }}</small>
+    {% endif %}
+  </body>
+</html>
